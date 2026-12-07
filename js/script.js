@@ -25,6 +25,7 @@ const totalLoot = document.getElementById("totalLoot");
 const splitResults = document.getElementById("splitResults");
 const splitTotal = document.getElementById("splitTotal");
 const perMember = document.getElementById("perMember");
+const resetButton = document.getElementById("resetAllButton");
 
 
 //using function to ensure that the code runs when ever the add button is pressed
@@ -59,6 +60,9 @@ function addLoot(event){
         const item = {name: input, value: value, quantity: quantity};
         loot.push(item);
 
+        //Save first then update because of change
+        saveState();
+
         //Clear the form and brings cursor back to the box
         nameInput.value = "";
         valueInput.value = "";
@@ -72,6 +76,8 @@ function addLoot(event){
 //This removes the chosen item from the array then refreshes the new page
 function removeLoot(index){
     loot.splice(index, 1);
+
+    saveState();
 
     updateUI();
 }
@@ -109,15 +115,14 @@ function updateUI(){
         const actionCell = document.createElement("div");
         actionCell.className = "loot-cell loot-actions";
 
-        const removeBtn = document.createElement("button");
-        removeBtn.type = "button";
-        removeBtn.textContent = "Remove";
-        removeBtn.setAttribute("aria-label", "Remove " + loot[i].name);
-        removeBtn.addEventListener("click", function(){
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.textContent = "Remove";
+        removeButton.addEventListener("click", function(){
             removeLoot(i);
         });
 
-        actionCell.appendChild(removeBtn);
+        actionCell.appendChild(removeButton);
 
         row.appendChild(nameCell);
         row.appendChild(valueCell);
@@ -184,10 +189,77 @@ function updateUI(){
     }
 }
 
+//Saves the state as an object with one key
+function saveState(){
+    const state = {loot: loot, partySize: partySize};
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function restoreState(){
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if(saved !== null){
+
+
+        try{
+            const parsed = JSON.parse(saved);
+
+            if(typeof parsed === "object" && parsed !== null && Array.isArray(parsed.loot)){
+
+                //This will check the saved items and keep what ever is valid
+                for(let i = 0; i < parsed.loot.length; i++){
+                    const item = parsed.loot[i];
+
+                    if(typeof item === "object" && item !== null && typeof item.name === "string" && item.name.trim() !== "" && 
+                    typeof item.value === "number" && Number.isFinite(item.value) && item.value >= 0 && Number.isInteger(item.quantity) && item.quantity >= 1){
+                        loot.push({name: item.name, value: item.value, quantity: item.quantity});
+                    }
+                }
+
+                //If the saved party size is no good then it will stay the same
+                if(Number.isInteger(parsed.partySize) && parsed.partySize >= 1){
+                    partySize = parsed.partySize;
+                }
+            }
+        }catch(error){
+
+        }
+    }
+
+    partyInput.value = partySize;
+}
+
+function changePartySize(){
+    const newSize = Number(partyInput.value);
+
+    if(partyInput.value !== "" && Number.isInteger(newSize) && newSize >= 1){
+        partySize = newSize;
+        saveState();
+    }
+
+    updateUI();
+}
+
+//This function will clear the memory, and restore the deafault funtions and removes the saved items
+function resetAll(){
+    loot = [];
+    partySize = 1;
+    partyInput.value = partySize;
+    lootMessage.textContent = "";
+
+    localStorage.removeItem(STORAGE_KEY);
+
+    updateUI();
+}
+
+
 //This will check to see when the button is clicked and will run the buttons program
 addButton.addEventListener("click", addLoot);
 splitButton.addEventListener("click", updateUI);
 partyInput.addEventListener("input", updateUI);
+resetButton.addEventListener("click", resetAll);
 
 //Creates the empty page
+restoreState();
 updateUI();

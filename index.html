@@ -7,6 +7,7 @@
     <meta name="author" content="Andrew Nguyen">
     <title>Dungeon Loot Splitter</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
 </head>
 <body>
     <header>
@@ -65,6 +66,7 @@
         <section class="panel">
             <h2>Split Loot</h2>
             <button type="button" id="splitLootButton" disabled>Split Loot</button>
+            <button type="button" id="resetAllButton" class="reset-button">Reset All</button>
 
             <div class="split-results hidden" id="splitResults">
                 <p>Total Loot: $<span id="splitTotal">0.00</span></p>
@@ -95,6 +97,5 @@
         </section>
     </main>
 
-    <script src="js/script.js"></script>
 </body>
 </html>
