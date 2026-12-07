@@ -24,19 +24,11 @@ h2{
     margin-top: 0;
 }
 
-main{
-    
-}
-
 .panel{
     background-color: #fffaf2;
     border: 1px solid #8b5a2b;
     padding: 16px;
     margin-bottom: 16px;
-}
-
-.hidden{
-    display: none;
 }
 
 .field{
@@ -122,6 +114,10 @@ button:disabled{
     background-color: #ffffff;
     border: 2px solid #9c2a00;
     margin-left: 8px;
+}
+
+.hidden{
+    display: none;
 }
 
 @media (min-width: 768px){
