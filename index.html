@@ -77,23 +77,32 @@
         <section class="panel reflection">
             <h2>Logic Explanation</h2>
             <p>
-                When loot is added by the user, addLoot() pushes the new object into the array,
-                and when loot is removed by the user, removedLoot() uses the splice function to get rid of that one 
-                specific object out of the array. After the user makes a change like adding or removing an object it 
-                calls the updateUI() function to refresh the screen and show the updated array.
+                The program stores the loot array and party size in the memory now so when we refresh the page it gets erased.
+                With the localStorage it now keeps the data entered by users even when the page is refreshed. So the localStorage basically saves a 
+                copy of what the user has entered to later be used to in a way rebuild the state when the page loads next.
             </p>
 
             <p>
-                In this phase of the loot splitter quantity is added to each object (example {name, value, quantity}) because 
-                the player of the game is able to find multple of the same items. So instead of adding the item over and over
-                the one object can hold multiple of itself and the value of it changes by multiplying its value with its quantity. 
+                saveState() is used to put the loot array and the party size together in one object, and turns it into the string with JSON.stringify(), which is then
+                stored as one key. The state is called for when a change that is verified occurs right before updateUI() happens.
             </p>
             <p>
-                In the updateUI() function it contains a combination of the function that calculates the total value of everything
-                as well as rendering the objects in the arrays. It builds the rows in the list and it also calculates the split of 
-                the loot to each member depending on the party size. Also with the input of the party size it continues calling updateUI()
-                when changed so the amount per member always updates when changed without having to click the split button.
+                When the page is loaded restoreState() will run once. It will grab the saved string then uses JSON.parse() inside a try catch just incase there is an error so that 
+                the page doesn't crash, and then it will check the results. The value that is parsed has to be an object with a loot array, and for each loot it needs to follow the 
+                set parameters such as a name, a value that isn't negative and needs to be a whole number. If a party size isn't valid it will automatically go back to 1. If theres no 
+                saved or usable data the default will stay the same. Then the party size thats restored is put into the input.
             </p>
+
+            <p>
+                The reason updateUI() runs after the data is restored because restoreState() will only get the state ready and it doesn't draw anything out. updateUI() is also the function
+                that calculates and loads everything thats why its called last so that it will show the restored loot, the totals and the split value without any clicks.
+            </p>
+
+            <p>
+                The "Reset All" will clear the loot array and sets the party size back to 1 and put it into the input again and removes the saved key as well with removeItem(). And it won't call saveState() because 
+                that would cause a key to be created again.
+            </p>
+
         </section>
     </main>
 

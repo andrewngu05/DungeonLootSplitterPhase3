@@ -1,6 +1,9 @@
-//Array to store the loot
+//This is the key that is used to save, get and remove the saved state in the localStorage
+const STORAGE_KEY = "lootSplitterState";
 
-const loot = [];
+//Array to store the loot
+let loot = [];
+let partySize = 1;
 
 //declared variables at the top
 
@@ -89,7 +92,7 @@ function updateUI(){
     //This calculates the totals
     let totalValue = 0;
 
-    for(let i =0; i < loot.length; i++){
+    for(let i = 0; i < loot.length; i++){
         totalValue = totalValue + loot[i].value * loot[i].quantity;
     }
 
@@ -133,13 +136,13 @@ function updateUI(){
     }
 
     //This calculates the loot split if the party size is a whole number of at least 1
-    const partySize = Number(partyInput.value);
+    const partyCount = Number(partyInput.value);
     let partyValid = false;
     let share = 0;
 
-    if(partyInput.value !== "" && Number.isInteger(partySize) && partySize >= 1){
+    if(partyInput.value !== "" && Number.isInteger(partyCount) && partyCount >= 1){
         partyValid = true;
-        share = totalValue / partySize;
+        share = totalValue / partyCount;
     }
 
     totalLoot.textContent = totalValue.toFixed(2);
@@ -201,7 +204,7 @@ function restoreState(){
 
     if(saved !== null){
 
-
+        //If the data saved is bad the defaults will stay the same
         try{
             const parsed = JSON.parse(saved);
 
@@ -241,7 +244,7 @@ function changePartySize(){
     updateUI();
 }
 
-//This function will clear the memory, and restore the deafault funtions and removes the saved items
+//This function will clear the memory, and restore the default values and removes the saved items
 function resetAll(){
     loot = [];
     partySize = 1;
@@ -257,9 +260,9 @@ function resetAll(){
 //This will check to see when the button is clicked and will run the buttons program
 addButton.addEventListener("click", addLoot);
 splitButton.addEventListener("click", updateUI);
-partyInput.addEventListener("input", updateUI);
+partyInput.addEventListener("input", changePartySize);
 resetButton.addEventListener("click", resetAll);
 
-//Creates the empty page
+//Restores the save, and then draws the page again
 restoreState();
 updateUI();
